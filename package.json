@@ -10,7 +10,8 @@
     "build:docs": "cd mkdocs && mkdocs build --site-dir ../docs && cd ../",
     "build": "npm run build:dist && npm run build:docs",
     "deploy": "npm run build && npm run test:dist && npm publish",
-    "test:travis": "npm run build:dist && npm run test:dist"
+    "test:travis": "npm run build:dist && npm run test:dist",
+    "test": "npm run test:src"
   },
   "devDependencies": {
     "chai": "^4.1.2",

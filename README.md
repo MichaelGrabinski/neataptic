@@ -4,51 +4,75 @@
 
 <a href="https://www.npmjs.com/package/neataptic"><img src="https://img.shields.io/npm/v/neataptic.svg?style=flat-square"></a>
 <a href="https://www.npmjs.com/package/neataptic"><img src="https://img.shields.io/npm/dm/neataptic.svg?style=flat-square"></a>
+<a href="https://github.com/wagenaartje/neataptic/actions/workflows/ci.yml"><img src="https://github.com/wagenaartje/neataptic/actions/workflows/ci.yml/badge.svg"></a>
 <a href="https://travis-ci.org/wagenaartje/neataptic"><img src="https://img.shields.io/travis/wagenaartje/neataptic/master.svg?style=flat-square"></a> [![Slack](https://slack.bri.im/badge.svg)](https://slack.bri.im)
 
+> Status: this project is marked unmaintained. The library remains usable as-is; please rely on the examples and tests to validate changes locally.
 
 <hr>
 
 Neataptic offers flexible neural networks; neurons and synapses can be removed with a single line of code. No fixed architecture is required for neural networks to function at all. This flexibility allows networks to be shaped for your dataset through neuro-evolution, which is done using multiple threads.
 
-```js
-// this network learns the XOR gate (through neuro-evolution)
-var network = new Network(2,1);
+## Install
+- npm: `npm install neataptic`
+- Browser CDN (jsDelivr):
+  ```html
+  <script src="https://cdn.jsdelivr.net/npm/neataptic@1.4.7/dist/neataptic.min.js"></script>
+  <script>
+    const { architect } = neataptic;
+  </script>
+  ```
+- Raw dist bundle: see `dist/` after running `npm run build:dist`.
 
-var trainingSet = [
+## Quick start (Node)
+Backpropagation (XOR):
+```js
+const { architect } = require('neataptic');
+
+const trainingSet = [
   { input: [0,0], output: [0] },
   { input: [0,1], output: [1] },
   { input: [1,0], output: [1] },
   { input: [1,1], output: [0] }
 ];
 
-await network.evolve(trainingSet, {
-  equal: true,
-  error: 0.03
- });
+const network = new architect.Perceptron(2, 4, 1);
+network.train(trainingSet, { error: 0.01 });
+
+console.log(network.activate([1,1])); // ~0.98
 ```
 
-Neataptic also backpropagates more than 5x faster than competitors. [Run the tests yourself](https://jsfiddle.net/tuet004f/11/). This is an example of regular training in Neataptic:
-
+Neuro-evolution (XOR):
 ```js
-// this network learns the XOR gate (through backpropagation)
-var network = new architect.Perceptron(2, 4, 1);
+const { Network } = require('neataptic');
 
-// training set same as in above example
-network.train(trainingSet, {
-  error: 0.01
-});
+const trainingSet = [
+  { input: [0,0], output: [0] },
+  { input: [0,1], output: [1] },
+  { input: [1,0], output: [1] },
+  { input: [1,1], output: [0] }
+];
 
-network.activate([1,1]); // 0.9824...
+(async () => {
+  const network = new Network(2,1);
+  const stats = await network.evolve(trainingSet, {
+    equal: true,
+    error: 0.03
+  });
+
+  console.log('generations', stats.generations);
+  console.log('1 xor 0 =>', network.activate([1,0])[0]);
+})();
 ```
 
+## Built-in networks
 Use any of the <b>6</b> built-in networks with customisable sizes to create a network:
 
 ```javascript
 var myNetwork = new architect.LSTM(1, 10, 5, 1);
 ```
 
-Or built your <b>own</b> network with pre-built layers:
+Or build your <b>own</b> network with pre-built layers:
 
 ```javascript
 var input = new Layer.Dense(2);
@@ -65,19 +89,10 @@ var myNetwork = architect.Construct([input, hidden1, hidden2, output]);
 
 You can even built your network neuron-by-neuron using <b>nodes</b> and <b>groups</b>!
 
-<details>
-<summary><a href="https://wagenaartje.github.io/neataptic/docs/">Visit the wiki to get started</a></summary>
-</details>
-<details>
-<summary><a href="https://wagenaartje.github.io/neataptic/articles/playground/">or play around with neural networks</a></summary>
-</details>
-
-<img src="https://i.gyazo.com/27e8003df60dbbd21e240a53f8ec093a.png" width="33%"/><img src="https://i.gyazo.com/5325ca9217dbca3151a891739548a01d.png" width="33%"/><img src="https://i.gyazo.com/f566d2364af43dd3a78c8926ed204a51.png" width="33%"/>
-
 ## Examples
-Neural networks can be used for nearly anything; driving a car, playing a game and even to predict words! At this moment,
-the website only displays a small amount of examples. If you have an interesting project that you want to share with other users
-of Neataptic, feel free to create a pull request!
+- Ready-to-run Node samples: `examples/xor-backprop.js`, `examples/xor-evolve.js`
+- Visual graphs: see the `graph/` folder.
+- Articles and playground: [docs](https://wagenaartje.github.io/neataptic/docs/) · [playground](https://wagenaartje.github.io/neataptic/articles/playground/)
 
 <details>
 <summary><a href="https://wagenaartje.github.io/neataptic/articles/neuroevolution/">Neuroevolution examples</a> (supervised)</summary>
@@ -102,24 +117,12 @@ of Neataptic, feel free to create a pull request!
 </details>
 &zwnj;
 
-## Usage
-Head over to the [wiki](https://wagenaartje.github.io/neataptic/docs/) for detailed usage. If you want to visualise your graphs, head
-over to the [graph](https://github.com/wagenaartje/neataptic/tree/master/graph) folder.
-
-## Install
-Neataptic files are hosted by rawgit, just copy this link into the `<head>` tag:
-
-```html
-<script src="https://wagenaartje.github.io/neataptic/cdn/1.4.7/neataptic.js"></script>
-```
-
-Installing with node is also possible:
-
-```javascript
-npm install neataptic
-```
-
-Make sure you have Node.js `v7.6` or higher installed!
+## Development
+- Node.js 14+ recommended (library targets >= 7.6 but tooling is old).
+- Install deps: `npm install`
+- Run tests: `npm test` (or `npm run test:dist` after building dist)
+- Build dist: `npm run build:dist`
+- Build docs: `npm run build:docs`
 
 ## Further notices
 Parts of [Synaptic](https://github.com/cazala/synaptic) where used to develop
